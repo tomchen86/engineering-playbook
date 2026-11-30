@@ -11,12 +11,12 @@ Take one PR at a time through the final stretch (update, check, report, merge). 
 
 ## Spec review
 
-On a draft PR with no `spec/<branch>`, review once, without running tests or waiting for CI: the rules are clear and contradict neither each other nor the issue, each rule has a test that really checks it, and version bumps are complete and collide with no other open PR. Report in one PR comment, what must change first. The owner reads your report to decide whether to publish the spec. The implementation review, in this same session, sees the fixes. When the spec author asks you to look at its fixes sooner, or at a commit on top of `spec/<branch>`, read what changed since the commit you reviewed, by the same measures.
+On a draft PR with no `spec/<branch>`, review once, without running tests or waiting for CI: the rules are clear and contradict neither each other nor the issue, each rule has a test that really checks it, and version bumps are complete and collide with no other open PR. Report in one PR comment, listing first what must change before the spec is published. The owner reads your report to decide whether to publish the spec. The implementation review, in this same session, sees the fixes. When the spec author asks you to look at its fixes sooner, or at a commit on top of `spec/<branch>`, read what changed since the commit you reviewed, by the same measures.
 
 ## Checklist
 
 1. The PR is marked ready (not a draft) and up to date with main. If it is behind, run `gh pr update-branch <N>` and refresh this worktree with `gh pr checkout <N> --detach`; send conflicts in specs or acceptance tests to the spec author, and code conflicts to the implementer. Wait for CI on the updated head: `gh pr checks <N> --watch --fail-fast`.
-2. The description has `Closes #<N>` or `No issue: <reason>`, every template section is filled, and it describes the final diff without the template's comments: it becomes the squash commit's message.
+2. The description has `Closes #<N>` or `No issue: <reason>`, every template section is filled, Verification names who decided each skipped check and on which date and ends with a `Not verified:` list, and it describes the final diff without the template's comments: it becomes the squash commit's message.
 3. The specs and acceptance tests are the ones the owner approved. With Git 2.43+, inside the PR's worktree, run main's copy of the check. Never take the script from the worktree's own files: the PR can edit them.
 
    ```bash

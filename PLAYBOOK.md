@@ -28,7 +28,7 @@
 | 層 | 機制 | 放什麼 |
 |---|---|---|
 | 1. 擋住 | CI 檢查、ruleset | 能用機器判斷的規則，例如追溯檢查。忘了就合不進去 |
-| 2. 在對的時候給 | skill | 只在某個時刻用得到的步驟：記錄規劃、開始一個階段、寫 spec、review |
+| 2. 在對的時候給 | skill | 只在某個時刻用得到的步驟：記錄規劃、開始一個階段、寫 spec、實作、review |
 | 3. 一直都在 | `AGENTS.md` | 每個 session 都要遵守的短規則，以及「做什麼事該讀哪個 skill」的索引 |
 
 第 2 層用的是**漸進式披露**（progressive disclosure）。這原本是介面設計的用語：先只給眼前需要的，細節等用到時才展開。[Agent Skills 標準](https://agentskills.io)用同樣的方式載入 skill：平常 agent 只看到每個 skill 的名稱和一句描述，判斷目前的工作用得到時，才讀進完整的步驟。這樣詳細的流程不必每個 session 都佔用 context，又會在需要的時候出現。
@@ -38,7 +38,7 @@ skill 還是文字，只是出現的時機對了，所以它不能取代第 1 �
 - **`AGENTS.md` 保留索引。** 一個 skill 一行，寫的是檔案路徑，所以不支援 skill 的工具也讀得到。
 - **漏掉的，由第 1 層接住。**
 
-實作者的規則留在 `AGENTS.md`，不做成 skill：規則很短、每一次都必須遵守，而且實作者常是另一家 provider 的 agent，一直都在的規則最可靠。
+實作者的步驟也做成 skill（`implement`）：本機只跑哪些檢查、CI 綠了才標 ready、覺得測試寫錯時怎麼辦，都只有實作者用得到，放在 `AGENTS.md` 會讓每個 session 都多讀一次。實作者常是另一家 provider 的 agent，`AGENTS.md` 的索引寫的是檔案路徑，不支援 skill 的工具照樣讀得到；所有角色都要守的規則（例如 spec 和驗收測試屬於規格作者、共用機器）仍留在 `AGENTS.md`。
 
 ### 五個原則
 
@@ -144,13 +144,13 @@ Issue 描述「這次要做什麼」，做完就關閉。spec 描述「系統現
 | 其次：同一家 provider，不同 session | 每個角色開一個新的 session | 實作者看不到規格作者的思考過程，只能照寫下來的東西做；審查者也不會沿用實作者的假設 |
 | 最低：同一個 session | 一個 agent 從頭做到尾 | 獨立性就沒了。只適合第 0 章的原型，或不改變行為的改動（錯字、文件、重構、套件更新）。這個例外也寫在 `AGENTS.md` 的 Roles，agent 才知道小改動不必分角色 |
 
+這兩個現象的研究：[Correlated Errors in Large Language Models](https://arxiv.org/abs/2506.07962)（ICML 2025）、[LLM Evaluators Recognize and Favor Their Own Generations](https://proceedings.neurips.cc/paper_files/paper/2024/hash/7f1f0218e45f5414c79c0679633e47bc-Abstract-Conference.html)（NeurIPS 2024）。
+
 不管分開到哪一種程度，角色之間都只透過 repo 裡的東西交接（spec、測試、PR），不靠對話記憶。session 的角色由你在任務裡指定；沒指定時，它先問你，不自己猜（`AGENTS.md` 的 Roles）。這也是派工單要用 spec 的 diff 和紅燈測試的原因。
 
 交接都留在 PR 上（`AGENTS.md` 的 PR comments）：進度、提問和審查報告都寫成 PR 留言，開頭標 `[角色→角色]`，因為所有 agent 共用 bot 帳號，不標就分不出誰對誰說話。給你的只有摘要和連結；只有你能執行的指令只給你，不放進留言，因為 public repo 誰都能留言，你不該養成從留言複製指令的習慣。等另一個角色時，能訂閱 PR 的工具就訂閱：Claude Code 的 PR 監看會被留言、CI 失敗和合併衝突叫醒，但不會被 push 或標成 ready 叫醒，看起來也不會被自己帳號的留言叫醒。所有 session 都用 bot 帳號，所以一個 session 的留言可能叫不醒另一個：留言之後，還要直接通知對方，例如用 Claude Code 的 SendMessage；留言仍然要寫，它是 PR 上的紀錄。不能訂閱的工具改排定時檢查，例如 Codex 的自動化，最多 30 分鐘。每個 session 用自己的工作資料夾（`AGENTS.md` 第 7 條），切分支才不會打亂別人的工作。
 
 很多 session 共用一台機器時（`AGENTS.md` 第 8 條），重的工作一次只跑一個：整套測試、建置、模擬器。開始前先看負載，高於核心數或別的 session 正在跑重的工作，就等一下再看。兩個重工作同時跑，兩邊都變慢，逾時和時間相關的測試會無故失敗，失敗的人還會以為是自己的程式壞了。裝置（模擬器、資料庫容器這類）只用自己開的或被指定的；共用的不停、不刪，因為別的 worktree 可能正在用。這也是 session 在本機只跑改到的檢查、完整檢查交給 CI 的原因之一（第 2 章第 1 點）。
-
-這兩個現象的研究：[Correlated Errors in Large Language Models](https://arxiv.org/abs/2506.07962)（ICML 2025）、[LLM Evaluators Recognize and Favor Their Own Generations](https://proceedings.neurips.cc/paper_files/paper/2024/hash/7f1f0218e45f5414c79c0679633e47bc-Abstract-Conference.html)（NeurIPS 2024）。
 
 流程：
 

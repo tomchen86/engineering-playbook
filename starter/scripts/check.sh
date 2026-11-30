@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The one command CI and agents run: lint, format check, typecheck, tests, then the
-# requirement trace. Contract for the block below: exit non-zero if anything fails, and
+# The full check CI runs (sessions run only the parts their change touches): lint,
+# format check, typecheck, tests, then the requirement trace. Contract for the block below: exit non-zero if anything fails, and
 # have the tests write JUnit XML into reports/junit/ so scripts/trace_check.py can see
 # which requirements pass.
 set -euo pipefail
