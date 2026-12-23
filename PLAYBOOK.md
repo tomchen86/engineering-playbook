@@ -1,5 +1,7 @@
 # Engineering Playbook
 
+[English](PLAYBOOK.en.md)
+
 一個人加上 AI agent 開發軟體時的工作方法，不綁定程式語言。
 
 這份 playbook 回答 8 個問題（第 0～7 章），每一章都用同樣的格式：
@@ -11,7 +13,7 @@
 
 這份文件是這套系統的需求：寫要成立什麼、為什麼這樣決定、什麼時候要改。怎麼做寫在 [`starter/`](starter/) 的 skills 和腳本裡；這份文件加上 [`tests/`](tests/) 的自我測試，足以重建 starter。日常開發不讀它：你看 README 的「平常你只做兩件事」，agent 讀專案裡的 `AGENTS.md` 和 skills。要修改這套系統，或第一次採用時，才讀這份。
 
-開新專案的步驟寫在 [README.md](README.md)。
+開新專案的步驟寫在 [README.zh-TW.md](README.zh-TW.md)。
 
 ## 核心觀念
 
